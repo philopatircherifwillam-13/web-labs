@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="lab4.css">
+    <script src="lab4.js" defer></script>
+</head>
+
+<body>
+    <main class="todo-card" aria-label="Todo App">
+        <h1 class="app-title">Todo App</h1>
+
+        <form id="todo-form" class="todo-form">
+            <input
+                id="todo-input"
+                type="text"
+                placeholder="What needs doing?"
+                aria-label="New todo"
+                autocomplete="off"
+            >
+            <button type="submit" class="add-btn">Add</button>
+        </form>
+
+        <div class="toolbar">
+            <p class="tip">Tip: double-click a todo to edit. Press Enter to save.</p>
+            <div class="filters" role="group" aria-label="Filter todos">
+                <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">Active</button>
+                <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completed</button>
+            </div>
+        </div>
+
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+
+        <footer class="todo-footer">
+            <span id="items-left" class="items-left">0 items left</span>
+            <div class="footer-actions">
+                <button type="button" id="clear-completed" class="footer-btn">Clear completed</button>
+                <button type="button" id="clear-all" class="footer-btn">Clear all</button>
+            </div>
+        </footer>
+    </main>
+</body>
+
+</html>
