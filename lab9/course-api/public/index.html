@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course Management API - Lab 9</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="logo-badge">🎓</div>
+          <div>
+            <h1>Udemy-Style Course Management</h1>
+            <p>CSE343 Web Development — Lab 9 (Express Routers, Middleware &amp; MongoDB / Mongoose)</p>
+          </div>
+        </div>
+        <div class="db-status" id="db-status">
+          <span class="dot"></span>
+          <span>MongoDB Connected</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel">
+        <h2>➕ Add New Course</h2>
+        <form id="course-form">
+          <div class="field">
+            <label for="title">Course Title</label>
+            <input id="title" type="text" placeholder="e.g. Node.js & MongoDB Mastery" required />
+          </div>
+          <div class="field">
+            <label for="instructor">Instructor Name</label>
+            <input id="instructor" type="text" placeholder="e.g. Philopatir Sherif" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="price">Price ($)</label>
+              <input id="price" type="number" step="0.01" min="0" placeholder="34.99" required />
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category">
+                <option value="Web Development">Web Development</option>
+                <option value="Design">Design</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Data Science">Data Science</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Brief summary of what students will learn..." required></textarea>
+          </div>
+          <button type="submit" class="btn-create">Create Course (POST)</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="courses-header">
+          <h2>Courses Catalog (<span id="course-count">0</span>)</h2>
+          <div class="filter-pills" id="filter-pills">
+            <button type="button" class="pill active" data-cat="All">All</button>
+            <button type="button" class="pill" data-cat="Web Development">Web Development</button>
+            <button type="button" class="pill" data-cat="Design">Design</button>
+            <button type="button" class="pill" data-cat="Marketing">Marketing</button>
+          </div>
+        </div>
+        <div class="course-list" id="course-list">
+          <div class="empty-state">Loading courses from MongoDB...</div>
+        </div>
+      </section>
+
+      <section class="panel inspector-panel">
+        <h2>MongoDB API Inspector</h2>
+        <div class="req-meta">
+          <span id="last-endpoint">GET /api/courses</span>
+          <span class="status-pill" id="last-status">Ready</span>
+        </div>
+        <pre id="json-viewer">// MongoDB JSON documents will appear here</pre>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

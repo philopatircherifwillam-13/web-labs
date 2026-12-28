@@ -1,0 +1,3 @@
+Hello this is node js
+CSE343 Web Development - Lab 8
+Async file system reading with fs/promises and async/await.

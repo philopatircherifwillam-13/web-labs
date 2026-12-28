@@ -1,0 +1,20 @@
+{
+  "name": "course-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CSE343 Lab 9 - Udemy-style Course Management API with Express, Router, and MongoDB/Mongoose",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "mongoose": "^8.8.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.2"
+  }
+}

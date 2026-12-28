@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Express Mini-Twitter API Explorer - Lab 8</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        min-height: 100vh;
+        line-height: 1.45;
+      }
+
+      .shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 20px 28px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #334155;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #22c55e, #0ea5e9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+      }
+
+      header p {
+        font-size: 0.85rem;
+        color: #94a3b8;
+      }
+
+      .server-pill {
+        background: rgba(34, 197, 94, 0.14);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        color: #86efac;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        font-family: 'Consolas', monospace;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 330px 1fr 390px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 16px;
+      }
+
+      .card h2 {
+        font-size: 0.96rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #cbd5e1;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .endpoint-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .endpoint-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 9px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-size: 0.84rem;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s ease;
+      }
+
+      .endpoint-btn:hover {
+        border-color: #38bdf8;
+        background: #172554;
+      }
+
+      .endpoint-btn.active {
+        border-color: #38bdf8;
+        background: rgba(56, 189, 248, 0.14);
+      }
+
+      .method {
+        font-family: 'Consolas', monospace;
+        font-weight: 800;
+        font-size: 0.72rem;
+        padding: 3px 7px;
+        border-radius: 5px;
+        min-width: 56px;
+        text-align: center;
+      }
+
+      .method.GET { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+      .method.POST { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+      .method.PUT { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+      .method.DELETE { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+      .path-text {
+        font-family: 'Consolas', monospace;
+        font-size: 0.82rem;
+      }
+
+      .request-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      select,
+      input,
+      textarea {
+        font-family: 'Consolas', monospace;
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 9px;
+        padding: 9px 11px;
+        font-size: 0.88rem;
+      }
+
+      select:focus,
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #38bdf8;
+      }
+
+      #req-url {
+        flex: 1;
+      }
+
+      .send-btn {
+        background: #0ea5e9;
+        color: #ffffff;
+        border: none;
+        border-radius: 9px;
+        padding: 9px 22px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .send-btn:hover {
+        background: #0284c7;
+      }
+
+      .body-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #94a3b8;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+
+      #req-body {
+        width: 100%;
+        min-height: 112px;
+        resize: vertical;
+        margin-bottom: 14px;
+      }
+
+      .response-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .status-badge {
+        font-family: 'Consolas', monospace;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #334155;
+        color: #e2e8f0;
+      }
+
+      .status-badge.ok {
+        background: rgba(34, 197, 94, 0.2);
+        color: #4ade80;
+        border: 1px solid rgba(34, 197, 94, 0.4);
+      }
+
+      .status-badge.err {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+      }
+
+      .time-badge {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        font-family: 'Consolas', monospace;
+      }
+
+      #res-output {
+        background: #090e1a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 14px;
+        font-family: 'Consolas', monospace;
+        font-size: 0.82rem;
+        color: #a5f3fc;
+        min-height: 365px;
+        max-height: 365px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+
+      .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 555px;
+        overflow: auto;
+      }
+
+      .log-item {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 9px;
+        padding: 9px 11px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.8rem;
+      }
+
+      .log-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .log-path {
+        font-family: 'Consolas', monospace;
+        color: #e2e8f0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .log-status {
+        font-family: 'Consolas', monospace;
+        font-weight: 700;
+        color: #4ade80;
+        flex-shrink: 0;
+      }
+
+      .log-status.err {
+        color: #f87171;
+      }
+
+      .clear-btn {
+        background: transparent;
+        border: 1px solid #475569;
+        color: #cbd5e1;
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-size: 0.74rem;
+        cursor: pointer;
+      }
+
+      .quick-hint {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: rgba(14, 165, 233, 0.1);
+        border: 1px solid rgba(14, 165, 233, 0.28);
+        border-radius: 9px;
+        font-size: 0.79rem;
+        color: #bae6fd;
+      }
+
+      .empty-log {
+        color: #64748b;
+        font-size: 0.84rem;
+        text-align: center;
+        padding: 28px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <div class="logo">⚡</div>
+          <div>
+            <h1>Mini-Twitter Express API Explorer</h1>
+            <p>CSE343 Web Development — Lab 8 (Node.js, Express.js &amp; In-Memory REST API)</p>
+          </div>
+        </div>
+        <div class="server-pill" id="server-pill">http://localhost</div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>REST Endpoints</h2>
+          <div class="endpoint-list" id="endpoint-list">
+            <button type="button" class="endpoint-btn" data-id="get-all" data-method="GET" data-url="/posts" data-body="">
+              <span class="method GET">GET</span>
+              <span class="path-text">/posts</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="get-one" data-method="GET" data-url="/posts/1" data-body="">
+              <span class="method GET">GET</span>
+              <span class="path-text">/posts/:id</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="create-post" data-method="POST" data-url="/posts" data-body='{"name":"Express Middleware","content":"express.json() parses incoming JSON request payloads automatically."}'>
+              <span class="method POST">POST</span>
+              <span class="path-text">/posts</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="update-post" data-method="PUT" data-url="/posts/1" data-body='{"name":"Hello from Express! (Updated)","content":"Updated live via PUT /posts/1 using Express route parameters."}'>
+              <span class="method PUT">PUT</span>
+              <span class="path-text">/posts/:id</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="delete-post" data-method="DELETE" data-url="/posts/2" data-body="">
+              <span class="method DELETE">DELETE</span>
+              <span class="path-text">/posts/:id</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="get-comments" data-method="GET" data-url="/posts/1/comments" data-body="">
+              <span class="method GET">GET</span>
+              <span class="path-text">/posts/:id/comments</span>
+            </button>
+            <button type="button" class="endpoint-btn" data-id="create-comment" data-method="POST" data-url="/posts/1/comments" data-body='{"author":"Philopatir","comment":"Clean REST design powered by Express.js!"}'>
+              <span class="method POST">POST</span>
+              <span class="path-text">/posts/:id/comments</span>
+            </button>
+          </div>
+
+          <div class="quick-hint">
+            Click any endpoint preset to load its HTTP method, path, and sample JSON body, then click <strong>Send Request</strong>.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Request Builder &amp; Response</h2>
+          <div class="request-bar">
+            <select id="req-method" aria-label="HTTP method">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <input id="req-url" type="text" value="/posts" aria-label="Request path" />
+            <button type="button" class="send-btn" id="send-btn">Send Request</button>
+          </div>
+
+          <label class="body-label" for="req-body">JSON Request Body (POST / PUT)</label>
+          <textarea id="req-body" placeholder='{"name": "Post Title", "content": "Post content..."}'></textarea>
+
+          <div class="response-meta">
+            <span class="status-badge" id="status-badge">Ready</span>
+            <span class="time-badge" id="time-badge">0 ms</span>
+          </div>
+          <pre id="res-output">// Response JSON will appear here</pre>
+        </section>
+
+        <section class="card">
+          <h2>
+            Request Log
+            <button type="button" class="clear-btn" id="clear-log-btn">Clear</button>
+          </h2>
+          <div class="log-list" id="log-list">
+            <div class="empty-log">No requests sent yet.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const serverPill = document.getElementById('server-pill');
+      const methodSelect = document.getElementById('req-method');
+      const urlInput = document.getElementById('req-url');
+      const bodyInput = document.getElementById('req-body');
+      const sendBtn = document.getElementById('send-btn');
+      const statusBadge = document.getElementById('status-badge');
+      const timeBadge = document.getElementById('time-badge');
+      const resOutput = document.getElementById('res-output');
+      const logList = document.getElementById('log-list');
+      const clearLogBtn = document.getElementById('clear-log-btn');
+      const endpointButtons = document.querySelectorAll('.endpoint-btn');
+
+      serverPill.textContent = window.location.origin;
+
+      const statusTextMap = {
+        200: '200 OK',
+        201: '201 Created',
+        400: '400 Bad Request',
+        404: '404 Not Found',
+        500: '500 Server Error',
+      };
+
+      endpointButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          endpointButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          methodSelect.value = btn.dataset.method;
+          urlInput.value = btn.dataset.url;
+          bodyInput.value = btn.dataset.body
+            ? JSON.stringify(JSON.parse(btn.dataset.body), null, 2)
+            : '';
+        });
+      });
+
+      function addLog(method, url, status, ms) {
+        const empty = logList.querySelector('.empty-log');
+        if (empty) empty.remove();
+
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        const isOk = status >= 200 && status < 300;
+        item.innerHTML = `
+          <div class="log-left">
+            <span class="method ${method}">${method}</span>
+            <span class="log-path">${url}</span>
+          </div>
+          <span class="log-status ${isOk ? '' : 'err'}">${status} · ${ms}ms</span>
+        `;
+        logList.prepend(item);
+      }
+
+      async function sendRequest() {
+        const method = methodSelect.value;
+        const url = urlInput.value.trim() || '/posts';
+        const options = { method, headers: {} };
+
+        if (method === 'POST' || method === 'PUT') {
+          options.headers['Content-Type'] = 'application/json';
+          options.body = bodyInput.value.trim() || '{}';
+        }
+
+        const start = performance.now();
+        try {
+          const response = await fetch(url, options);
+          const ms = Math.max(1, Math.round(performance.now() - start));
+          const data = await response.json();
+
+          statusBadge.textContent = statusTextMap[response.status] || String(response.status);
+          statusBadge.className = `status-badge ${response.ok ? 'ok' : 'err'}`;
+          timeBadge.textContent = `${ms} ms`;
+          resOutput.textContent = JSON.stringify(data, null, 2);
+          addLog(method, url, response.status, ms);
+        } catch (err) {
+          const ms = Math.max(1, Math.round(performance.now() - start));
+          statusBadge.textContent = 'Network Error';
+          statusBadge.className = 'status-badge err';
+          timeBadge.textContent = `${ms} ms`;
+          resOutput.textContent = err.message;
+        }
+      }
+
+      sendBtn.addEventListener('click', sendRequest);
+      clearLogBtn.addEventListener('click', () => {
+        logList.innerHTML = '<div class="empty-log">No requests sent yet.</div>';
+      });
+    </script>
+  </body>
+</html>

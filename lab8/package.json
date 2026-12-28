@@ -1,0 +1,15 @@
+{
+  "name": "lab8-express-mini-twitter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CSE343 Lab 8 - Node.js & Express Mini-Twitter REST API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  }
+}
