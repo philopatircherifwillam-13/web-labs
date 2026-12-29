@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course API — Lab 10 (Docker, Railway &amp; CI/CD)</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        min-height: 100vh;
+        padding: 32px;
+      }
+      .shell { max-width: 1120px; margin: 0 auto; }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #334155;
+        margin-bottom: 24px;
+      }
+      h1 { font-size: 1.55rem; font-weight: 800; }
+      .sub { color: #94a3b8; font-size: 0.9rem; margin-top: 4px; }
+      .badge {
+        background: rgba(34, 197, 94, 0.16);
+        border: 1px solid rgba(34, 197, 94, 0.45);
+        color: #86efac;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .card h2 {
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+        color: #e2e8f0;
+      }
+      ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; }
+      li { color: #cbd5e1; }
+      li strong { color: #38bdf8; }
+      .btn-row { display: flex; gap: 10px; margin-bottom: 14px; }
+      button {
+        background: #0ea5e9;
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 9px 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover { background: #0284c7; }
+      pre {
+        background: #090e1a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 14px;
+        color: #a5f3fc;
+        font-family: 'Consolas', monospace;
+        font-size: 0.84rem;
+        min-height: 170px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <h1>Course Management API — Cloud &amp; CI/CD Ready</h1>
+          <p class="sub">CSE343 Web Development — Lab 10 (Docker, Docker Compose, Jest/Supertest &amp; GitHub Actions)</p>
+        </div>
+        <div class="badge" id="health-badge">Checking /api/health...</div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>Deployment Readiness Checklist</h2>
+          <ul>
+            <li>✅ <strong>Host &amp; Port:</strong> Binds to <code>0.0.0.0</code> using <code>process.env.PORT</code></li>
+            <li>✅ <strong>Database:</strong> Reads connection string from <code>process.env.MONGO_URI</code></li>
+            <li>✅ <strong>CORS:</strong> Configured via <code>process.env.CLIENT_URL</code></li>
+            <li>✅ <strong>Docker:</strong> <code>Dockerfile</code> (node:22-alpine, non-root user)</li>
+            <li>✅ <strong>Compose:</strong> <code>compose.yaml</code> wires <code>backend</code> + <code>mongo:7</code></li>
+            <li>✅ <strong>CI/CD:</strong> Jest + Supertest &amp; <code>docker build</code> in GitHub Actions</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Live API Quick Tester</h2>
+          <div class="btn-row">
+            <button type="button" onclick="callApi('/api/health')">GET /api/health</button>
+            <button type="button" onclick="callApi('/api/courses')">GET /api/courses</button>
+            <button type="button" onclick="callApi('/api/courses/invalid')">Test 400 ID</button>
+          </div>
+          <pre id="output">// Click a button to query the Express API</pre>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      async function callApi(path) {
+        const out = document.getElementById('output');
+        try {
+          const res = await fetch(path);
+          const data = await res.json();
+          out.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+          if (path === '/api/health' && res.ok) {
+            document.getElementById('health-badge').textContent = `API Healthy · DB: ${data.dbState}`;
+          }
+        } catch (err) {
+          out.textContent = `Request failed: ${err.message}`;
+        }
+      }
+      callApi('/api/health');
+    </script>
+  </body>
+</html>

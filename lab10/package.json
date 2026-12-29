@@ -1,0 +1,21 @@
+{
+  "name": "lab10-course-api-docker-ci",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CSE343 Lab 10 - Dockerized Course Management API with MongoDB, Jest/Supertest, and GitHub Actions CI/CD",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "mongoose": "^8.8.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
